@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Resume Generator{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <a href="{% url 'resume_generator:home' %}">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Resume Generator</span>
+                    </a>
+                </div>
+                <ul class="nav-menu">
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'resume_generator:resume_list' %}">My Resumes</a></li>
+                        <li><a href="{% url 'resume_generator:template_list' %}">Templates</a></li>
+                        <li class="nav-dropdown">
+                            <a href="#" class="nav-dropdown-toggle">
+                                <i class="fas fa-user"></i>
+                                {{ user.username }}
+                                <i class="fas fa-chevron-down"></i>
+                            </a>
+                            <div class="nav-dropdown-menu">
+                                <a href="{% url 'resume_generator:logout' %}">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    {% else %}
+                        <li><a href="{% url 'resume_generator:login' %}">Login</a></li>
+                        <li><a href="{% url 'resume_generator:register' %}">Sign Up</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                        <button class="message-close" onclick="this.parentElement.remove()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 AI Resume Generator. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

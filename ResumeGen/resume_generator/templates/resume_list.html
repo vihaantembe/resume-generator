@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+
+{% block title %}My Resumes - {% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>My Resumes</h1>
+        <div class="header-actions">
+            <a href="{% url 'resume_generator:resume_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create New Resume
+            </a>
+            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#exportHistoryModal">
+                <i class="fas fa-history"></i> Export History
+            </button>
+        </div>
+    </div>
+    
+    {% if resumes %}
+        <div class="resumes-grid">
+            {% for resume in resumes %}
+                <div class="resume-card">
+                    <div class="resume-header">
+                        <h3><a href="{% url 'resume_generator:resume_detail' resume.id %}">{{ resume.title }}</a></h3>
+                        <div class="resume-meta">
+                            <span class="template-name">Template: {{ resume.template.name }}</span>
+                            <span class="last-updated">Updated: {{ resume.updated_at|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                    <div class="resume-actions">
+                        <a href="{% url 'resume_generator:chat_home' %}" class="btn btn-sm btn-outline">
+                            <i class="fas fa-comments"></i> Edit
+                        </a>
+                        <a href="{% url 'resume_generator:resume_preview' resume.id %}" class="btn btn-sm btn-outline">
+                            <i class="fas fa-eye"></i> Preview
+                        </a>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline dropdown-toggle">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <div class="dropdown-menu">
+                                <a href="{% url 'resume_generator:resume_edit' resume.id %}" class="dropdown-item">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="{% url 'resume_generator:resume_delete' resume.id %}" class="dropdown-item">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <h2>No Resumes Yet</h2>
+            <p>Get started by creating your first resume with our AI-powered builder.</p>
+            <a href="{% url 'resume_generator:resume_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Your First Resume
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Export History Modal -->
+<div class="modal fade" id="exportHistoryModal" tabindex="-1" aria-labelledby="exportHistoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exportHistoryModalLabel">Export History</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="export-history">
+                    <!-- Export history will be loaded here -->
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading export history...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .page-header h1 {
+        font-size: 2rem;
+        color: #2c3e50;
+    }
+    
+    .resumes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    
+    .resume-card {
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .resume-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .resume-header {
+        padding: 20px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .resume-header h3 {
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+    }
+    
+    .resume-header h3 a {
+        color: #2c3e50;
+        text-decoration: none;
+    }
+    
+    .resume-header h3 a:hover {
+        color: #3498db;
+    }
+    
+    .resume-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    
+    .template-name {
+        background-color: #e9ecef;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+    
+    .last-updated {
+        color: #6c757d;
+    }
+    
+    .resume-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+    
+    .dropdown {
+        position: relative;
+    }
+    
+    .dropdown-toggle {
+        background: none;
+        border: 1px solid #ddd;
+        padding: 6px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    
+    .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background-color: #fff;
+        min-width: 150px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border-radius: 4px;
+        z-index: 1000;
+        display: none;
+    }
+    
+    .dropdown:hover .dropdown-menu {
+        display: block;
+    }
+    
+    .dropdown-item {
+        display: block;
+        padding: 8px 12px;
+        color: #333;
+        text-decoration: none;
+        transition: background-color 0.3s;
+    }
+    
+    .dropdown-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-icon {
+        font-size: 4rem;
+        color: #e9ecef;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h2 {
+        font-size: 1.5rem;
+        color: #2c3e50;
+        margin-bottom: 15px;
+    }
+    
+    .empty-state p {
+        color: #6c757d;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+    
+    @media (max-width: 768px) {
+        .resumes-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .header-actions {
+            flex-direction: column;
+            gap: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/export.js' %}"></script>
+<script>
+// Load export history when modal is shown
+document.getElementById('exportHistoryModal').addEventListener('show.bs.modal', function () {
+    loadExportHistory();
+});
+</script>
+{% endblock %}

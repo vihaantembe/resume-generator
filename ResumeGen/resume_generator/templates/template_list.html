@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+
+{% block title %}Templates - {% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Resume Templates</h1>
+        <p>Choose from our professionally designed templates to make your resume stand out</p>
+    </div>
+    
+    <!-- Template Filters -->
+    <div class="template-filters">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="template-filter">Search Templates:</label>
+                <input type="text" id="template-filter" class="form-control" placeholder="Search by name or description...">
+            </div>
+            <div class="filter-group">
+                <label>Categories:</label>
+                <div class="category-filters">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="professional" id="cat-professional" checked>
+                        <label class="form-check-label" for="cat-professional">Professional</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="creative" id="cat-creative">
+                        <label class="form-check-label" for="cat-creative">Creative</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="modern" id="cat-modern" checked>
+                        <label class="form-check-label" for="cat-modern">Modern</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="simple" id="cat-simple">
+                        <label class="form-check-label" for="cat-simple">Simple</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if templates %}
+        <div class="templates-grid">
+            {% for template in templates %}
+                <div class="template-item" data-template-id="{{ template.id }}" data-template-name="{{ template.name }}" data-template-description="{{ template.description }}" data-template-category="{% if template.name == 'Professional' %}professional{% elif template.name == 'Creative' %}creative{% elif template.name == 'Modern' %}modern{% else %}simple{% endif %}">
+                    <div class="template-preview">
+                        {% if template.thumbnail %}
+                            <img src="{% static template.thumbnail %}" alt="{{ template.name }}">
+                        {% else %}
+                            <div class="template-placeholder">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="template-info">
+                        <h3>{{ template.name }}</h3>
+                        <p>{{ template.description }}</p>
+                        {% if template.is_premium %}
+                            <span class="premium-badge">Premium</span>
+                        {% endif %}
+                    </div>
+                    <div class="template-actions">
+                        <button class="btn btn-sm btn-outline preview-template" data-template-id="{{ template.id }}">
+                            <i class="fas fa-eye"></i> Preview
+                        </button>
+                        <button class="btn btn-sm btn-primary select-template" data-template-id="{{ template.id }}">
+                            <i class="fas fa-check"></i> Select Template
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <h2>No Templates Available</h2>
+            <p>Check back later for new templates.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Template Preview Modal -->
+<div class="modal fade" id="template-preview-modal" tabindex="-1" aria-labelledby="template-preview-modal-label" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="template-preview-modal-label">Template Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="template-preview-content">
+                    <!-- Template preview will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="apply-template-btn">Apply Template</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .template-filters {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    
+    .filter-row {
+        display: flex;
+        gap: 20px;
+        align-items: flex-end;
+    }
+    
+    .filter-group {
+        flex: 1;
+    }
+    
+    .filter-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .category-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .form-check {
+        display: flex;
+        align-items: center;
+        margin-right: 15px;
+    }
+    
+    .form-check-input {
+        margin-right: 5px;
+    }
+    
+    .form-check-label {
+        font-weight: normal;
+        margin-bottom: 0;
+    }
+    
+    .templates-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+    }
+    
+    .template-item {
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .template-item.selected {
+        border: 2px solid #007bff;
+        box-shadow: 0 6px 12px rgba(0, 123, 255, 0.2);
+    }
+    
+    .template-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .template-preview {
+        height: 200px;
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .template-preview img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: cover;
+    }
+    
+    .template-placeholder {
+        font-size: 3rem;
+        color: #6c757d;
+    }
+    
+    .template-info {
+        padding: 20px;
+    }
+    
+    .template-info h3 {
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+        color: #2c3e50;
+    }
+    
+    .template-info p {
+        color: #6c757d;
+        margin-bottom: 15px;
+    }
+    
+    .premium-badge {
+        background-color: #ffc107;
+        color: #212529;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+    
+    .template-actions {
+        padding: 0 20px 20px;
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-icon {
+        font-size: 4rem;
+        color: #e9ecef;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h2 {
+        font-size: 1.5rem;
+        color: #2c3e50;
+        margin-bottom: 15px;
+    }
+    
+    .empty-state p {
+        color: #6c757d;
+        margin-bottom: 25px;
+        line-height: 1.6;
+    }
+    
+    @media (max-width: 768px) {
+        .templates-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .filter-row {
+            flex-direction: column;
+            gap: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/templates.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Resume - {% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Create New Resume</h1>
+        <p>Start building your resume with our AI-powered chatbot</p>
+    </div>
+    
+    <div class="resume-create-container">
+        <div class="create-options">
+            <h2>Choose Your Starting Method</h2>
+            <div class="option-cards">
+                <div class="option-card">
+                    <div class="option-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="option-content">
+                        <h3>AI Chat Builder</h3>
+                        <p>Answer questions about your experience and skills</p>
+                        <a href="{% url 'resume_generator:chat_home' %}" class="btn btn-primary">
+                            <i class="fas fa-comments"></i> Start Chat
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="option-card">
+                    <div class="option-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <div class="option-content">
+                        <h3>Manual Builder</h3>
+                        <p>Fill in your resume details manually</p>
+                        <button id="manual-builder-btn" class="btn btn-secondary">
+                            <i class="fas fa-edit"></i> Build Manually
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="manual-form" class="manual-form hidden">
+            <div class="form-header">
+                <h2>Resume Details</h2>
+                <p>Fill in your resume information below</p>
+            </div>
+            
+            <form method="post" action="{% url 'resume_generator:resume_create' %}">
+                {% csrf_token %}
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_title">Resume Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="field-error">
+                                {% for error in form.title.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_template">Template</label>
+                        {{ form.template }}
+                        {% if form.template.errors %}
+                            <div class="field-error">
+                                {% for error in form.template.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_summary">Professional Summary</label>
+                    {{ form.summary }}
+                    <div class="form-help">
+                        Brief description of your professional background and key strengths
+                    </div>
+                    {% if form.summary.errors %}
+                        <div class="field-error">
+                            {% for error in form.summary.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Create Resume
+                    </button>
+                    <a href="{% url 'resume_generator:resume_list' %}" class="btn btn-outline">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .page-header h1 {
+        font-size: 2rem;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+    
+    .page-header p {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+    
+    .resume-create-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .create-options {
+        margin-bottom: 40px;
+    }
+    
+    .create-options h2 {
+        text-align: center;
+        font-size: 1.5rem;
+        margin-bottom: 30px;
+        color: #2c3e50;
+    }
+    
+    .option-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+    
+    .option-card {
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        text-align: center;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .option-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .option-icon {
+        font-size: 3rem;
+        color: #3498db;
+        margin-bottom: 20px;
+    }
+    
+    .option-content h3 {
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+        color: #2c3e50;
+    }
+    
+    .option-content p {
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+    
+    .manual-form {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 40px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .form-header h2 {
+        font-size: 1.5rem;
+        color: #2c3e50;
+    }
+    
+    .form-header p {
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #2c3e50;
+    }
+    
+    .form-help {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+    
+    .hidden {
+        display: none;
+    }
+    
+    .field-error {
+        color: #dc3545;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+    
+    @media (max-width: 768px) {
+        .option-cards {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('manual-builder-btn').addEventListener('click', function() {
+        document.getElementById('manual-form').classList.remove('hidden');
+        this.style.display = 'none';
+    });
+</script>
+{% endblock %}

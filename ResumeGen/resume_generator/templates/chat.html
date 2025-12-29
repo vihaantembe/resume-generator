@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}Resume Builder - {% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="container">
+            <h1><i class="fas fa-comments"></i> Resume Builder</h1>
+            <div class="resume-info">
+                <span class="resume-title">{{ resume.title }}</span>
+                <span class="template-name">Template: {{ resume.template.name }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-main">
+        <div class="chat-sidebar">
+            <div class="conversation-info">
+                <h3>Conversation Progress</h3>
+                <div class="progress-indicator">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <span class="progress-text" id="progress-text">Starting...</span>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <button id="preview-btn" class="btn btn-outline">
+                    <i class="fas fa-eye"></i> Preview Resume
+                </button>
+                <button id="suggestions-btn" class="btn btn-outline">
+                    <i class="fas fa-lightbulb"></i> Get Suggestions
+                </button>
+                <button id="export-btn" class="btn btn-outline">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+            
+            <div class="help-section">
+                <h3>Help</h3>
+                <div class="help-tips">
+                    <div class="tip">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Be specific about your experience and achievements.</p>
+                    </div>
+                    <div class="tip">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Include numbers and metrics when possible.</p>
+                    </div>
+                    <div class="tip">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Use action verbs to describe your accomplishments.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-content">
+            <div class="chat-messages" id="chat-messages">
+                {% for message in conversation.messages %}
+                    <div class="message {{ message.type }}">
+                        <div class="message-content">
+                            {{ message.content }}
+                        </div>
+                        <div class="message-time">
+                            {{ message.timestamp|date:"H:i" }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="chat-input-container">
+                <div class="input-wrapper">
+                    <textarea 
+                        id="message-input" 
+                        placeholder="Type your message here..." 
+                        rows="3"
+                        maxlength="1000"
+                    ></textarea>
+                    <div class="input-actions">
+                        <button id="send-btn" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                            Send
+                        </button>
+                    </div>
+                </div>
+                <div class="input-info">
+                    <span id="char-count">0/1000</span>
+                    <span class="typing-indicator" id="typing-indicator" style="display: none;">
+                        <i class="fas fa-ellipsis-h"></i> AI is typing...
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div id="preview-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Resume Preview</h2>
+            <button class="modal-close" id="close-preview">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="resume-preview-content">
+                <!-- Resume content will be loaded here -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="change-template-btn" class="btn btn-secondary">
+                <i class="fas fa-palette"></i> Change Template
+            </button>
+            <button id="export-pdf-btn" class="btn btn-primary">
+                <i class="fas fa-file-pdf"></i> Export PDF
+            </button>
+            <button id="export-word-btn" class="btn btn-primary">
+                <i class="fas fa-file-word"></i> Export Word
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Suggestions Modal -->
+<div id="suggestions-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>AI Suggestions</h2>
+            <button class="modal-close" id="close-suggestions">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="suggestions-list">
+                <!-- Suggestions will be loaded here -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="apply-all-btn" class="btn btn-primary">
+                <i class="fas fa-check"></i> Apply All
+            </button>
+            <button id="refresh-suggestions-btn" class="btn btn-secondary">
+                <i class="fas fa-sync"></i> Refresh
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div id="export-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Export Resume</h2>
+            <button class="modal-close" id="close-export">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="export-options">
+                <div class="option-group">
+                    <h3>Format</h3>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="export-format" value="pdf" checked>
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </label>
+                        <label>
+                            <input type="radio" name="export-format" value="word">
+                            <i class="fas fa-file-word"></i> Word
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="option-group">
+                    <h3>Options</h3>
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" id="include-photo" checked>
+                            Include Photo
+                        </label>
+                        <label>
+                            <input type="checkbox" id="include-contact" checked>
+                            Include Contact Info
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="download-export-btn" class="btn btn-primary">
+                <i class="fas fa-download"></i> Download
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Template Selection Modal -->
+<div id="template-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Choose Template</h2>
+            <button class="modal-close" id="close-template">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="template-list">
+                <!-- Templates will be loaded here -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="apply-template-btn" class="btn btn-primary">
+                <i class="fas fa-check"></i> Apply Template
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay" class="loading-overlay" style="display: none;">
+    <div class="loading-spinner">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Processing...</p>
+    </div>
+</div>
+
+<!-- Hidden data for JavaScript -->
+<div id="conversation-data" data-id="{{ conversation.id }}" data-resume-id="{{ resume.id }}"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

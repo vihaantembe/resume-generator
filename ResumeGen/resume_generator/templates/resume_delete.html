@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Resume - {% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Delete Resume</h1>
+    </div>
+    
+    <div class="delete-confirmation">
+        <div class="confirmation-card">
+            <div class="warning-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2>Are you sure?</h2>
+            <p>You are about to delete <strong>{{ resume.title }}</strong>. This action cannot be undone.</p>
+            
+            <div class="resume-details">
+                <h3>Resume Details</h3>
+                <div class="detail-item">
+                    <span class="detail-label">Title:</span>
+                    <span class="detail-value">{{ resume.title }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Created:</span>
+                    <span class="detail-value">{{ resume.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Last Updated:</span>
+                    <span class="detail-value">{{ resume.updated_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+            
+            <form method="post" action="{% url 'resume_generator:resume_delete' resume.id %}">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <a href="{% url 'resume_generator:resume_detail' resume.id %}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete Resume
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-confirmation {
+        max-width: 600px;
+        margin: 40px auto;
+    }
+    
+    .confirmation-card {
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        text-align: center;
+    }
+    
+    .warning-icon {
+        font-size: 4rem;
+        color: #ffc107;
+        margin-bottom: 20px;
+    }
+    
+    .confirmation-card h2 {
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+        color: #2c3e50;
+    }
+    
+    .confirmation-card p {
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+        color: #6c757d;
+        line-height: 1.6;
+    }
+    
+    .resume-details {
+        background-color: #f8f9fa;
+        border-radius: 4px;
+        padding: 20px;
+        margin-bottom: 30px;
+        text-align: left;
+    }
+    
+    .resume-details h3 {
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+        color: #2c3e50;
+    }
+    
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .detail-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+    
+    .detail-label {
+        font-weight: bold;
+        color: #6c757d;
+    }
+    
+    .detail-value {
+        color: #2c3e50;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+    
+    .btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+    
+    .btn-danger:hover {
+        background-color: #c82333;
+        border-color: #c82333;
+    }
+    
+    strong {
+        color: #dc3545;
+    }
+</style>
+{% endblock %}

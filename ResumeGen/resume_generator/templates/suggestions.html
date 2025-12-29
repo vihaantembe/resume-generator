@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+
+{% block title %}AI Suggestions - {{ resume.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h1>AI Suggestions for <span class="text-primary">{{ resume.title }}</span></h1>
+            <p class="lead">Review and apply AI-powered suggestions to improve your resume.</p>
+            
+            <!-- Suggestion Options -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Suggestion Options</h5>
+                </div>
+                <div class="card-body">
+                    <form id="suggestion-options">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Resume Sections</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="sections" value="summary" id="section-summary" checked>
+                                    <label class="form-check-label" for="section-summary">Professional Summary</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="sections" value="experience" id="section-experience" checked>
+                                    <label class="form-check-label" for="section-experience">Work Experience</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="sections" value="education" id="section-education">
+                                    <label class="form-check-label" for="section-education">Education</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="sections" value="skills" id="section-skills" checked>
+                                    <label class="form-check-label" for="section-skills">Skills</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Focus Areas</h6>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="focus_areas" value="action_verbs" id="focus-action" checked>
+                                    <label class="form-check-label" for="focus-action">Action Verbs</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="focus_areas" value="quantification" id="focus-quant" checked>
+                                    <label class="form-check-label" for="focus-quant">Quantification</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="focus_areas" value="keywords" id="focus-keywords" checked>
+                                    <label class="form-check-label" for="focus-keywords">Keywords</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="focus_areas" value="clarity" id="focus-clarity">
+                                    <label class="form-check-label" for="focus-clarity">Clarity & Conciseness</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button type="button" id="generate-suggestions" class="btn btn-primary">
+                                <i class="fas fa-magic"></i> Generate Suggestions
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Suggestions Container -->
+            <div id="suggestions-container" class="suggestions-container">
+                <!-- Existing suggestions will be loaded here -->
+                {% if suggestions %}
+                    {% for suggestion in suggestions %}
+                    <div class="suggestion-item {% if suggestion.is_applied %}applied{% else %}pending{% endif %}" 
+                         data-suggestion-id="{{ suggestion.id }}" 
+                         data-resume-section="{{ suggestion.section }}">
+                        <div class="suggestion-header">
+                            <h4>{{ suggestion.section|title }} Suggestion</h4>
+                            <span class="confidence-score">Confidence: {{ suggestion.confidence_score|floatformat:0 }}%</span>
+                            {% if suggestion.suggestion_type %}
+                            <span class="suggestion-type">{{ suggestion.suggestion_type|title }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="suggestion-content">
+                            <div class="original-text">{{ suggestion.original_text }}</div>
+                            <div class="arrow">→</div>
+                            <div class="suggested-text">{{ suggestion.suggested_text }}</div>
+                        </div>
+                        {% if suggestion.explanation %}
+                        <div class="suggestion-explanation">
+                            <strong>Why:</strong> {{ suggestion.explanation }}
+                        </div>
+                        {% endif %}
+                        <div class="suggestion-actions">
+                            {% if not suggestion.is_applied %}
+                            <button class="btn btn-success accept-suggestion">
+                                <i class="fas fa-check"></i> Accept
+                            </button>
+                            <button class="btn btn-danger reject-suggestion">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                            {% else %}
+                            <button class="btn btn-secondary undo-suggestion">
+                                <i class="fas fa-undo"></i> Undo
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No suggestions yet. Click "Generate Suggestions" to get AI-powered recommendations for improving your resume.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Resume Preview -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Resume Preview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="resume-preview" id="resume-preview">
+                        <!-- Resume content will be displayed here -->
+                        {% include "resume_preview_content.html" with resume=resume %}
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'resume_preview' resume.id %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-expand"></i> Full Preview
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Resume Strength Analysis -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Resume Strength</h5>
+                </div>
+                <div class="card-body">
+                    <div id="resume-strength">
+                        <div class="text-center mb-3">
+                            <div class="strength-score-circle">
+                                <span id="overall-score">--</span>
+                            </div>
+                            <p class="text-muted">Overall Score</p>
+                        </div>
+                        <div id="strength-details">
+                            <p class="text-muted">Generate suggestions to see your resume strength analysis.</p>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button type="button" id="analyze-strength" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-chart-line"></i> Analyze Strength
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form field for resume ID -->
+<input type="hidden" id="resume-id" value="{{ resume.id }}">
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.suggestions-container {
+    margin-top: 20px;
+}
+
+.suggestion-item {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    padding: 15px;
+    transition: all 0.3s ease;
+}
+
+.suggestion-item.pending {
+    border-left: 4px solid #ffc107;
+}
+
+.suggestion-item.applied {
+    border-left: 4px solid #28a745;
+    background-color: #f8fff9;
+}
+
+.suggestion-item.rejected {
+    opacity: 0.5;
+    transform: translateX(20px);
+}
+
+.suggestion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.suggestion-header h4 {
+    margin: 0;
+    font-size: 16px;
+    color: #495057;
+}
+
+.confidence-score {
+    background-color: #e9ecef;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.suggestion-type {
+    background-color: #007bff;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    margin-left: 5px;
+}
+
+.suggestion-content {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.original-text, .suggested-text {
+    flex: 1;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.original-text {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+}
+
+.suggested-text {
+    background-color: #e7f3ff;
+    border: 1px solid #b8daff;
+}
+
+.arrow {
+    font-size: 18px;
+    color: #6c757d;
+    margin: 0 10px;
+}
+
+.suggestion-explanation {
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    margin-bottom: 15px;
+    border-left: 3px solid #17a2b8;
+}
+
+.suggestion-actions {
+    text-align: right;
+}
+
+.suggestion-actions .btn {
+    margin-left: 5px;
+}
+
+.suggestion-item.loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.suggestion-item.loading::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.resume-preview {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 15px;
+    font-size: 14px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.strength-score-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: #f8f9fa;
+    border: 3px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 24px;
+    font-weight: bold;
+    color: #495057;
+}
+
+.strength-excellent {
+    border-color: #28a745;
+    color: #28a745;
+}
+
+.strength-good {
+    border-color: #ffc107;
+    color: #ffc107;
+}
+
+.strength-poor {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 4px;
+    color: white;
+    font-weight: 500;
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+.notification.success {
+    background-color: #28a745;
+}
+
+.notification.error {
+    background-color: #dc3545;
+}
+
+.notification.info {
+    background-color: #17a2b8;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/suggestions.js' %}"></script>
+<script>
+// Additional JavaScript for strength analysis
+document.getElementById('analyze-strength').addEventListener('click', function() {
+    const resumeId = document.getElementById('resume-id').value;
+    
+    // Show loading state
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+    
+    // Make API call to analyze resume strength
+    fetch(`/api/resumes/${resumeId}/analyze/`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateStrengthDisplay(data.analysis);
+        } else {
+            showNotification('Failed to analyze resume strength', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error analyzing resume strength:', error);
+        showNotification('An error occurred while analyzing resume strength', 'error');
+    })
+    .finally(() => {
+        // Restore button state
+        this.disabled = false;
+        this.innerHTML = '<i class="fas fa-chart-line"></i> Analyze Strength';
+    });
+});
+
+function updateStrengthDisplay(analysis) {
+    const scoreElement = document.getElementById('overall-score');
+    const detailsElement = document.getElementById('strength-details');
+    const circleElement = document.querySelector('.strength-score-circle');
+    
+    // Update score
+    scoreElement.textContent = Math.round(analysis.overall_score * 100);
+    
+    // Update circle color based on score
+    circleElement.classList.remove('strength-excellent', 'strength-good', 'strength-poor');
+    if (analysis.overall_score >= 0.8) {
+        circleElement.classList.add('strength-excellent');
+    } else if (analysis.overall_score >= 0.6) {
+        circleElement.classList.add('strength-good');
+    } else {
+        circleElement.classList.add('strength-poor');
+    }
+    
+    // Update details
+    let detailsHtml = '';
+    
+    if (analysis.strengths && analysis.strengths.length > 0) {
+        detailsHtml += '<h6>Strengths:</h6><ul>';
+        analysis.strengths.forEach(strength => {
+            detailsHtml += `<li>${strength}</li>`;
+        });
+        detailsHtml += '</ul>';
+    }
+    
+    if (analysis.weaknesses && analysis.weaknesses.length > 0) {
+        detailsHtml += '<h6>Areas for Improvement:</h6><ul>';
+        analysis.weaknesses.forEach(weakness => {
+            detailsHtml += `<li>${weakness}</li>`;
+        });
+        detailsHtml += '</ul>';
+    }
+    
+    if (analysis.section_scores) {
+        detailsHtml += '<h6>Section Scores:</h6>';
+        for (const [section, score] of Object.entries(analysis.section_scores)) {
+            const percentage = Math.round(score * 100);
+            detailsHtml += `
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span>${section.charAt(0).toUpperCase() + section.slice(1)}</span>
+                        <span>${percentage}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: ${percentage}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+    
+    detailsElement.innerHTML = detailsHtml;
+}
+</script>
+{% endblock %}

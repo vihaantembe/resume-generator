@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - {% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Create Your Professional Resume with AI</h1>
+            <p class="hero-subtitle">
+                Our AI-powered chatbot guides you through creating a perfect resume in minutes.
+                Get intelligent suggestions and export in multiple formats.
+            </p>
+            <div class="hero-buttons">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'resume_generator:chat_home' %}" class="btn btn-primary">
+                        <i class="fas fa-comments"></i>
+                        Create Resume
+                    </a>
+                    <a href="{% url 'resume_generator:resume_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-list"></i>
+                        My Resumes
+                    </a>
+                {% else %}
+                    <a href="{% url 'resume_generator:register' %}" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i>
+                        Get Started
+                    </a>
+                    <a href="#features" class="btn btn-secondary">
+                        <i class="fas fa-info-circle"></i>
+                        Learn More
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<section id="features" class="features">
+    <div class="container">
+        <h2 class="section-title">Features</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3>AI-Powered Chat</h3>
+                <p>Interactive chatbot that asks structured questions about your experience and skills.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h3>Smart Suggestions</h3>
+                <p>Get AI-powered recommendations to improve your resume content and impact.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <h3>Professional Templates</h3>
+                <p>Choose from multiple professionally designed templates for different industries.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-file-download"></i>
+                </div>
+                <h3>Export Options</h3>
+                <p>Download your resume in PDF or Word format, ready for applications.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Chat with AI</h3>
+                <p>Answer questions about your experience, education, and skills.</p>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Get Suggestions</h3>
+                <p>Receive AI-powered recommendations to improve your content.</p>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Customize & Export</h3>
+                <p>Apply templates and export in PDF or Word format.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="testimonials">
+    <div class="container">
+        <h2 class="section-title">What Users Say</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial">
+                <div class="testimonial-content">
+                    <p>"The AI chatbot made creating my resume so easy. I just answered questions and it built everything for me!"</p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-name">Sarah J.</div>
+                    <div class="author-title">Software Developer</div>
+                </div>
+            </div>
+            
+            <div class="testimonial">
+                <div class="testimonial-content">
+                    <p>"The AI suggestions helped me rephrase my experience to sound more professional and impactful."</p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-name">Michael R.</div>
+                    <div class="author-title">Marketing Manager</div>
+                </div>
+            </div>
+            
+            <div class="testimonial">
+                <div class="testimonial-content">
+                    <p>"I love the templates! My resume looks so much more professional now."</p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-name">Emily T.</div>
+                    <div class="author-title">Graphic Designer</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Build Your Resume?</h2>
+            <p>Join thousands of professionals who have created their resumes with our AI-powered platform.</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'resume_generator:chat_home' %}" class="btn btn-primary btn-large">
+                    <i class="fas fa-comments"></i>
+                    Start Creating
+                </a>
+            {% else %}
+                <a href="{% url 'resume_generator:register' %}" class="btn btn-primary btn-large">
+                    <i class="fas fa-user-plus"></i>
+                    Get Started Now
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

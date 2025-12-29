@@ -1,0 +1,15 @@
+[Unit]
+Description=Resume Generator Gunicorn Daemon
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/resume-generator
+Environment="PATH=/var/www/resume-generator/venv/bin"
+ExecStart=/var/www/resume-generator/venv/bin/gunicorn --workers 3 --timeout 120 --bind unix:/var/www/resume-generator/gunicorn.sock resume_generator.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

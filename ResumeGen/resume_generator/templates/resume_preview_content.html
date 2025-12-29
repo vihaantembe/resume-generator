@@ -1,0 +1,151 @@
+<!-- Resume content for preview in suggestions page -->
+<div class="resume-content">
+    <!-- Personal Information -->
+    {% if resume.personal_info %}
+    <div class="section personal-info">
+        <h2>{{ resume.personal_info.name|default:"Your Name" }}</h2>
+        <div class="contact-info">
+            {% if resume.personal_info.email %}<span>{{ resume.personal_info.email }}</span>{% endif %}
+            {% if resume.personal_info.phone %}<span>{{ resume.personal_info.phone }}</span>{% endif %}
+            {% if resume.personal_info.location %}<span>{{ resume.personal_info.location }}</span>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Professional Summary -->
+    {% if resume.summary %}
+    <div class="section summary" data-section="summary">
+        <h3>Professional Summary</h3>
+        <p>{{ resume.summary }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- Work Experience -->
+    {% if resume.experience %}
+    <div class="section experience" data-section="experience">
+        <h3>Work Experience</h3>
+        {% for exp in resume.experience %}
+        <div class="experience-item">
+            <h4>{{ exp.position|default:"Position" }}{% if exp.company %} at {{ exp.company }}{% endif %}</h4>
+            {% if exp.duration %}<p class="duration">{{ exp.duration }}</p>{% endif %}
+            {% if exp.description %}<p>{{ exp.description }}</p>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Education -->
+    {% if resume.education %}
+    <div class="section education" data-section="education">
+        <h3>Education</h3>
+        {% for edu in resume.education %}
+        <div class="education-item">
+            <h4>{{ edu.degree|default:"Degree" }}{% if edu.institution %} from {{ edu.institution }}{% endif %}</h4>
+            {% if edu.duration %}<p class="duration">{{ edu.duration }}</p>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Skills -->
+    {% if resume.skills %}
+    <div class="section skills" data-section="skills">
+        <h3>Skills</h3>
+        <div class="skills-list">
+            {% if resume.skills is iterable %}
+                {% for skill in resume.skills %}
+                <span class="skill">{{ skill }}</span>
+                {% endfor %}
+            {% else %}
+                <span class="skill">{{ resume.skills }}</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Projects -->
+    {% if resume.projects %}
+    <div class="section projects" data-section="projects">
+        <h3>Projects</h3>
+        {% for project in resume.projects %}
+        <div class="project-item">
+            <h4>{{ project.name|default:"Project Name" }}</h4>
+            {% if project.description %}<p>{{ project.description }}</p>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.resume-content {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #fff;
+    border: 1px solid #eee;
+    border-radius: 5px;
+}
+
+.section {
+    margin-bottom: 25px;
+}
+
+.section h2 {
+    font-size: 24px;
+    color: #2c3e50;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+.section h3 {
+    font-size: 18px;
+    color: #34495e;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.section h4 {
+    font-size: 16px;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.contact-info {
+    margin-bottom: 15px;
+}
+
+.contact-info span {
+    margin-right: 15px;
+}
+
+.duration {
+    font-style: italic;
+    color: #7f8c8d;
+    margin-bottom: 5px;
+}
+
+.experience-item, .education-item, .project-item {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.skill {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 5px 10px;
+    font-size: 14px;
+}
+</style>
